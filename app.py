@@ -33,6 +33,7 @@ st.markdown(
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
 html, body, [class*="css"], .stMarkdown, .stText, button, input, textarea, select {{
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  word-break: keep-all;
 }}
 .stApp {{ background: #FFFFFF; }}
 h1, h2, h3 {{ letter-spacing: -0.02em; color: #141414; }}
@@ -56,6 +57,7 @@ h1, h2, h3 {{ letter-spacing: -0.02em; color: #141414; }}
 }}
 .hero .t {{ font-size: 0.9rem; color: {ACCENT}; font-weight: 700; }}
 .hero .m {{ font-size: 1.35rem; font-weight: 800; color: #141414; margin-top: 6px; line-height: 1.45; }}
+.hero .p {{ font-size: 1.15rem; font-weight: 800; color: #141414; margin-top: 8px; line-height: 1.4; word-break: keep-all; }}
 .swatch {{ display:inline-block; width:44px; height:44px; border-radius:4px; border:1px solid #E5E5E5; vertical-align:middle; }}
 .pill {{ display:inline-block; padding:3px 10px; border-radius:4px; background:#F4F4F4; font-size:0.8rem; margin:2px; color:#333; }}
 .note {{ font-size: 0.78rem; color: #8A8A8A; line-height: 1.5; }}
@@ -437,7 +439,7 @@ with tab_find:
         best = top3.iloc[0]
         st.markdown(
             f"""<div class="hero"><div class="t">{s.get('want', '쿠션')} 추천</div>
-            <div class="m">지금 {name}님에게 제일 잘 맞는 제품은<br>{best.brand} {pname(best.brand, best['product'])}<br>{best.shade if isinstance(best.shade, str) and best.shade.strip() else ''}예요</div></div>""",
+            <div class="m">지금 {name}님에게<br>제일 잘 맞는 제품은</div><div class="p">{best.brand} {pname(best.brand, best['product'])}<br>{best.shade if isinstance(best.shade, str) and best.shade.strip() else ''}예요</div></div>""",
             unsafe_allow_html=True,
         )
         c1, c2 = st.columns(2)
