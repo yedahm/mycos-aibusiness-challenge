@@ -185,7 +185,7 @@ def recommend_foundation(cur_lab, cur_key, skin, concerns, finish_pref, cover_pr
         df["score"] += np.where(df["asian_brand"], 0.06, 0) + np.where(df["asian_range"], 0.03, -0.1)
     df.loc[~has_tag, "score"] -= 0.05  # 태그 정보가 없는 제품은 근거가 약하므로 소폭 감점
 
-    df.loc[~df["formula_ok"], "score"] -= 1.0  # 원하는 제형(쿠션/파운데이션)이 아니면 뒤로 보냄
+    df.loc[~df["formula_ok"], "score"] -= 1.0  # 원하는 제품 유형(쿠션/파운데이션)이 아니면 뒤로 보냄
     best_per_product = df.sort_values("score", ascending=False).drop_duplicates(["brand", "product"])
     return best_per_product.head(3), target
 
@@ -356,7 +356,7 @@ with tab_find:
     elif step == 2:
         gauge(confidence())
         st.markdown(f"#### 지금 쓰는 베이스를 알려주세요")
-        st.caption(f"찾는 제형: {s.get('want', '쿠션')} · 지금 쓰는 제품은 쿠션·파운데이션 상관없이 골라도 돼요")
+        st.caption(f"찾는 제품 유형: {s.get('want', '쿠션')} · 지금 쓰는 제품은 쿠션·파운데이션 상관없이 골라도 돼요")
         mode = st.radio("찾는 방법", ["제품 목록에서 고르기", "색상으로 직접 고르기"], horizontal=True)
         if mode == "제품 목록에서 고르기":
             sh = shades.dropna(subset=["product"])
@@ -461,7 +461,7 @@ with tab_find:
                 st.markdown(f"<div class='note'>'{', '.join(shift)}'를 반영해 지금 색에서 살짝 보정한 색을 기준으로 찾았어요.</div>", unsafe_allow_html=True)
 
         if not best.formula_ok:
-            st.markdown(f"<div class='note'>공개 데이터에 {s.get('want')} 제품 호수가 적어서, 색이 더 가까운 다른 제형도 함께 보여드려요.</div>", unsafe_allow_html=True)
+            st.markdown(f"<div class='note'>공개 데이터에 {s.get('want')} 제품 호수가 적어서, 색이 더 가까운 다른 유형도 함께 보여드려요.</div>", unsafe_allow_html=True)
         st.markdown("##### 이 제품이 아쉽다면")
         for i, r in enumerate(top3.iloc[1:].itertuples(), start=2):
             st.markdown(
