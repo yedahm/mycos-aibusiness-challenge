@@ -223,6 +223,27 @@ def recommend_skincare(skin, prefer_types):
     return df.sort_values("s", ascending=False).head(3), key_aspect
 
 
+def ranked_bars(df, x, y, x_title, x_format=None, height=260):
+    """순위가 낮을수록(아래로 갈수록) 포인트 컬러가 점점 옅어지는 가로 막대그래프."""
+    df = df.sort_values(x, ascending=False).reset_index(drop=True)
+    df["순위"] = df.index + 1
+    n = max(len(df), 2)
+    c0, c1 = np.array([0xC9, 0x56, 0x6B]), np.array([0xF4, 0xD9, 0xDF])
+    palette = ["#%02X%02X%02X" % tuple((c0 + (c1 - c0) * i / (n - 1)).astype(int)) for i in range(n)]
+    axis = alt.Axis(format=x_format) if x_format else alt.Axis()
+    return (
+        alt.Chart(df)
+        .mark_bar(cornerRadiusEnd=2)
+        .encode(
+            x=alt.X(f"{x}:Q", title=x_title, axis=axis),
+            y=alt.Y(f"{y}:N", sort="-x", title=None),
+            color=alt.Color("순위:O", scale=alt.Scale(range=palette), legend=None),
+            tooltip=[alt.Tooltip(y), alt.Tooltip(x, format=x_format or ".2f")],
+        )
+        .properties(height=height)
+    )
+
+
 def pname(brand, product):
     p = str(product)
     return p[len(brand):].strip() if p.lower().startswith(str(brand).lower()) else p
@@ -504,16 +525,7 @@ with tab_analysis:
     bt = by_type[(by_type.MainCategory == "메이크업/뷰티소품") & by_type.ptype.isin(["쿠션", "파운데이션", "팩트·파우더", "컨실러"]) & (by_type.n >= 30)]
     sel = st.segmented_control("제품 유형", ["쿠션", "파운데이션", "팩트·파우더", "컨실러"], default="쿠션", key="an_type")
     d = bt[bt.ptype == sel].sort_values("neg", ascending=False).head(8)
-    chart = (
-        alt.Chart(d)
-        .mark_bar(color=ACCENT, cornerRadiusEnd=2)
-        .encode(
-            x=alt.X("neg:Q", title="부정 비율", axis=alt.Axis(format="%")),
-            y=alt.Y("Aspect:N", sort="-x", title=None),
-            tooltip=[alt.Tooltip("Aspect", title="속성"), alt.Tooltip("neg", title="부정 비율", format=".1%"), alt.Tooltip("n", title="언급 수")],
-        )
-        .properties(height=260)
-    )
+    chart = ranked_bars(d, "neg", "Aspect", "부정 비율", x_format="%")
     st.altair_chart(chart, width="stretch")
 
     st.markdown("#### 불만족 예측 모델")
@@ -522,10 +534,7 @@ with tab_analysis:
     cdf = coef[coef.index.str.startswith("neg_")].sort_values(ascending=False).head(8).rename(lambda x: x.replace("neg_", "")).reset_index()
     cdf.columns = ["속성", "영향력"]
     st.markdown("불만족 확률을 가장 크게 높이는 부정 속성 (로지스틱 회귀 계수)")
-    st.altair_chart(
-        alt.Chart(cdf).mark_bar(color=ACCENT).encode(x=alt.X("영향력:Q"), y=alt.Y("속성:N", sort="-x", title=None)).properties(height=240),
-        width="stretch",
-    )
+    st.altair_chart(ranked_bars(cdf, "영향력", "속성", "영향력(계수)", height=240), width="stretch")
 
     st.markdown("#### 파데 호수 색 분포")
     sample = shades.sample(min(1500, len(shades)), random_state=1)
